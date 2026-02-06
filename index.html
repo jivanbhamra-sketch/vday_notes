@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>💘 Valentine?</title>
+  <style>
+    :root{
+      --bg1:#ffedf3;
+      --bg2:#fff7fb;
+      --ink:#2b2b2b;
+      --card:#ffffffcc;
+      --stroke:#00000010;
+      --accent:#ff3b7a;
+      --accent2:#ff7aa6;
+      --shadow: 0 20px 60px rgba(0,0,0,.12);
+      --radius: 24px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--ink);
+      min-height:100svh;
+      background:
+        radial-gradient(1100px 600px at 20% 15%, #ffd1e1 0%, transparent 60%),
+        radial-gradient(900px 500px at 80% 20%, #ffe0ee 0%, transparent 55%),
+        radial-gradient(900px 600px at 50% 90%, #ffd7e8 0%, transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      overflow:auto;
+    }
+
+    /* floating hearts */
+    .hearts{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.35;
+      filter: blur(.2px);
+    }
+    .heart{
+      position:absolute;
+      font-size: clamp(14px, 2vw, 26px);
+      animation: floatUp linear infinite;
+      transform: translateY(120vh);
+    }
+    @keyframes floatUp{
+      from { transform: translateY(120vh) translateX(0) rotate(0deg); }
+      to   { transform: translateY(-30vh) translateX(var(--drift)) rotate(var(--spin)); }
+    }
+
+    .wrap{
+      width:min(980px, 100%);
+      position:relative;
+      z-index:1;
+    }
+
+    .panel{
+      background:var(--card);
+      border:1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+    }
+
+    .topbar{
+      padding:18px 20px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      border-bottom:1px solid var(--stroke);
+      background: linear-gradient(90deg, #fff, #fff0);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    .pill{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--stroke);
+      background:#fff;
+      color:#444;
+    }
+
+    .content{
+      padding:28px;
+    }
+
+    h1{
+      margin:0 0 10px 0;
+      font-size: clamp(26px, 3.4vw, 44px);
+      line-height:1.05;
+      letter-spacing:-.6px;
+    }
+    p{
+      margin:0;
+      color:#444;
+      line-height:1.5;
+      font-size: clamp(14px, 1.6vw, 16px);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:22px;
+      margin-top:22px;
+    }
+    @media (max-width: 860px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .card-area{
+      background:#fff;
+      border:1px solid var(--stroke);
+      border-radius: 20px;
+      padding:22px;
+      position:relative;
+      overflow:hidden;
+      min-height: 290px;
+    }
+    .sparkle{
+      position:absolute;
+      inset:-2px;
+      background:
+        radial-gradient(closest-side at 20% 20%, rgba(255,59,122,.18), transparent 55%),
+        radial-gradient(closest-side at 80% 30%, rgba(255,122,166,.20), transparent 60%),
+        radial-gradient(closest-side at 50% 90%, rgba(255,59,122,.14), transparent 55%);
+      pointer-events:none;
+    }
+
+    .question{
+      position:relative;
+      z-index:1;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      align-items:flex-start;
+    }
+
+    .btns{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:6px;
+      align-items:center;
+    }
+
+    button{
+      appearance:none;
+      border:1px solid var(--stroke);
+      background:#fff;
+      border-radius:999px;
+      padding:12px 18px;
+      font-weight:700;
+      cursor:pointer;
+      transition: transform .08s ease, box-shadow .2s ease, background .2s ease;
+      user-select:none;
+      touch-action: manipulation;
+    }
+    button:active{ transform: scale(.98); }
+
+    .yes{
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color:#fff;
+      border:none;
+      box-shadow: 0 10px 20px rgba(255,59,122,.25);
+    }
+    .yes:hover{ box-shadow: 0 14px 28px rgba(255,59,122,.32); }
+
+    /* The naughty NO button */
+    .no{
+      position:absolute; /* we move it around inside the card-area */
+      left: 58%;
+      top: 62%;
+      transform: translate(-50%, -50%);
+      padding:6px 9px;
+      font-size: 11px;
+      opacity:.92;
+      border:1px solid rgba(0,0,0,.12);
+      background:#ffffff;
+      box-shadow: 0 8px 18px rgba(0,0,0,.12);
+      border-radius: 999px;
+    }
+
+    .hint{
+      margin-top:10px;
+      font-size: 13px;
+      color:#666;
+    }
+
+    .side{
+      background:#fff;
+      border:1px solid var(--stroke);
+      border-radius: 20px;
+      padding:18px;
+    }
+    .side h2{
+      margin:0 0 10px 0;
+      font-size:18px;
+    }
+    .list{
+      margin:0;
+      padding-left:18px;
+      color:#444;
+      line-height:1.55;
+      font-size:14px;
+    }
+
+    /* SECOND SCREEN */
+    .hidden{ display:none; }
+
+    .gallery{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:12px;
+    }
+    @media (max-width: 860px){
+      .gallery{ grid-template-columns: repeat(2, 1fr); }
+    }
+    .tile{
+      position:relative;
+      border-radius: 18px;
+      overflow:hidden;
+      border:1px solid var(--stroke);
+      background:#fff;
+      aspect-ratio: 1 / 1;
+    }
+    .tile img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+    .tile .cap{
+      position:absolute;
+      left:10px;
+      right:10px;
+      bottom:10px;
+      background:#ffffffcc;
+      border:1px solid var(--stroke);
+      border-radius: 999px;
+      padding:6px 10px;
+      font-size:12px;
+      backdrop-filter: blur(8px);
+      overflow:hidden;
+      white-space:nowrap;
+      text-overflow:ellipsis;
+    }
+
+    .itinerary{
+      margin-top:22px;
+      background:#fff;
+      border:1px solid var(--stroke);
+      border-radius: 20px;
+      padding:18px;
+    }
+    .itinerary h2{ margin:0 0 10px 0; }
+    .schedule{
+      display:grid;
+      gap:10px;
+      margin-top:12px;
+    }
+    .slot{
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      padding:12px 14px;
+      border-radius: 16px;
+      border:1px solid var(--stroke);
+      background: linear-gradient(180deg, #fff, #fff7fb);
+    }
+    .time{
+      min-width: 82px;
+      font-weight:800;
+      color: var(--accent);
+    }
+    .what{
+      flex:1;
+    }
+    .what strong{ display:block; margin-bottom:2px; }
+    .footer{
+      margin-top:14px;
+      color:#666;
+      font-size:13px;
+    }
+
+    .confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index: 99;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="hearts" id="hearts"></div>
+  <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+
+  <div class="wrap">
+    <div class="panel">
+      <div class="topbar">
+        <div class="brand">
+          <span aria-hidden="true">💌</span>
+          <span id="titleText">A tiny question…</span>
+        </div>
+        <span class="pill" id="datePill"></span>
+      </div>
+
+      <!-- SCREEN 1 -->
+      <div class="content" id="screen1">
+        <h1 id="headline">Will you be my valentine?</h1>
+        <p id="subline">I made you something small but very real. 💗</p>
+
+        <div class="grid">
+          <div class="card-area" id="arena">
+            <div class="sparkle"></div>
+
+            <div class="question">
+              <p class="hint">Choose wisely 😇</p>
+
+              <div class="btns">
+                <button class="yes" id="yesBtn">Yes 💞</button>
+              </div>
+            </div>
+
+            <button class="no" id="noBtn" aria-label="No">No</button>
+          </div>
+
+          <div class="side">
+            <h2>Little notes</h2>
+            <ul class="list" id="notes">
+              <li>You’re my favorite person.</li>
+              <li>I love your laugh.</li>
+              <li>I’m lucky it’s you.</li>
+            </ul>
+            <p class="footer">P.S. the “No” button is… shy.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 2 -->
+      <div class="content hidden" id="screen2">
+        <h1 id="yayTitle">YAY!!! 💘</h1>
+        <p id="yaySubtitle">Okay then… here are some of my favorite moments with you.</p>
+
+        <div class="gallery" id="gallery">
+          <!-- Replace these with your own photos -->
+        </div>
+
+        <div class="itinerary">
+          <h2>Our Valentine Weekend 🗓️❤️</h2>
+          <div class="schedule" id="schedule"></div>
+
+          <p class="footer" id="closingLine">Can’t wait to spend the day with you. ❤️</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ====== QUICK CUSTOMIZATION ======
+    // Change these to personalize the page.
+    const CONFIG = {
+      girlfriendName: "Karendeep", // e.g. "Sophie"
+      yourName: "Jivan",       // e.g. "Josh"
+      dateLabel: "Valentine’s Day 💘",
+      notes: [
+        "Forever my best friend.",
+        "You have jaundiceeee feet 🦶",
+        "My nines partner in crime."
+      ],
+
+      // Add your photos here (best: 6–12). Use image URLs or local file names in same folder.
+      // Example: "photos/1.jpg" or "https://...".
+      photos: [
+  { src: "PHOTO_1.jpeg", caption: "Can't help but take a pic in that mirror 🥰" },
+  { src: "PHOTO_2.jpeg", caption: "Our first Winter Wonderland ☃️" },
+  { src: "PHOTO_3.jpeg", caption: "Deliciousness + Scrumptiousness" },
+  { src: "PHOTO_4.jpeg", caption: "Sorry for ordering the extra steak!" },
+  { src: "PHOTO_5.jpeg", caption: "One of my fave photos of us" },
+  { src: "PHOTO_6.jpeg", caption: "We got dressed up that day!" },
+  { src: "PHOTO_7.jpeg", caption: "Can’t believe we have matching hats" },
+  { src: "PHOTO_8.jpeg", caption: "The Skrapz to my Nines" },
+  { src: "PHOTO_9.jpeg", caption: "The first time you went with me to the barbers" },
+  { src: "PHOTO_10.jpeg", caption: "My person ❤️" }
+],
+      itinerary: [
+  { time: "Friday", title: "Steak night", detail: "Good food, chill night, just us 🥩❤️" },
+
+  { time: "Saturday", title: "Fairgame", detail: "A little competition never hurt 😏🎯" },
+  { time: "", title: "Drinks", detail: "Cocktails + laughs 🍸" },
+  { time: "", title: "Roka", detail: "Dinner date at Roka 🍣✨" },
+
+  { time: "Sunday", title: "Morning run", detail: "Start the day strong together 🏃‍♂️" },
+  { time: "", title: "Breakfast", detail: "Refuel + relax 🥐☕" },
+  { time: "", title: "Surprises", detail: "A few things you won’t see coming… 💝" }
+],
+
+      closingLine: "Can’t wait to spend the weekend with you. ❤️"
+    };
+
+    // ====== SETUP TEXT ======
+    const titleText = document.getElementById("titleText");
+    const datePill  = document.getElementById("datePill");
+    const headline  = document.getElementById("headline");
+    const subline   = document.getElementById("subline");
+    const notesEl   = document.getElementById("notes");
+    const yayTitle  = document.getElementById("yayTitle");
+    const closingLine = document.getElementById("closingLine");
+
+    datePill.textContent = CONFIG.dateLabel;
+
+    if (CONFIG.girlfriendName) {
+      titleText.textContent = `For ${CONFIG.girlfriendName} 💗`;
+      headline.textContent = `${CONFIG.girlfriendName}, will you be my valentine?`;
+    }
+
+    if (CONFIG.yourName && CONFIG.girlfriendName) {
+      subline.textContent = `From ${CONFIG.yourName} to ${CONFIG.girlfriendName} - with love. 💗`;
+      yayTitle.textContent = `YAY, ${CONFIG.girlfriendName}!!! 💘`;
+    }
+
+    notesEl.innerHTML = "";
+    CONFIG.notes.forEach(n => {
+      const li = document.createElement("li");
+      li.textContent = n;
+      notesEl.appendChild(li);
+    });
+
+    closingLine.textContent = CONFIG.closingLine;
+
+    // ====== MOVING "NO" BUTTON ======
+    const arena = document.getElementById("arena");
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+
+    function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+    function placeNoButton(x, y){
+      const rect = arena.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+
+      // Keep inside arena padding
+      const pad = 14;
+      const left = clamp(x - rect.left, pad, rect.width - b.width - pad);
+      const top  = clamp(y - rect.top,  pad, rect.height - b.height - pad);
+
+      noBtn.style.left = left + "px";
+      noBtn.style.top  = top + "px";
+      noBtn.style.transform = "translate(0,0)";
+    }
+
+    // Start position
+    requestAnimationFrame(() => {
+      const r = arena.getBoundingClientRect();
+      placeNoButton(r.left + r.width * 0.68, r.top + r.height * 0.68);
+    });
+
+    // Make it dodge mouse / touch
+    function dodge(pointerX, pointerY){
+      const rect = arena.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+
+      // center of button
+      const cx = b.left + b.width/2;
+      const cy = b.top + b.height/2;
+
+      const dx = cx - pointerX;
+      const dy = cy - pointerY;
+      const dist = Math.hypot(dx, dy);
+
+      // if close, jump away
+      const threshold = 120; // px
+      if (dist < threshold){
+        // choose a random direction weighted away from pointer
+        const angleAway = Math.atan2(dy, dx);
+        const jitter = (Math.random() - 0.5) * 1.1;
+        const angle = angleAway + jitter;
+
+        const jump = 140 + Math.random()*120; // how far it moves
+        const tx = cx + Math.cos(angle) * jump;
+        const ty = cy + Math.sin(angle) * jump;
+
+        placeNoButton(tx, ty);
+      }
+    }
+
+    arena.addEventListener("mousemove", (e) => dodge(e.clientX, e.clientY), { passive:true });
+    arena.addEventListener("touchstart", (e) => {
+      const t = e.touches[0];
+      dodge(t.clientX, t.clientY);
+    }, { passive:true });
+    arena.addEventListener("touchmove", (e) => {
+      const t = e.touches[0];
+      dodge(t.clientX, t.clientY);
+    }, { passive:true });
+
+    // If they somehow click "No", it still runs away
+    noBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const rect = arena.getBoundingClientRect();
+      placeNoButton(
+        rect.left + Math.random() * rect.width,
+        rect.top + Math.random() * rect.height
+      );
+    });
+
+    // ====== YES -> SHOW GALLERY + ITINERARY ======
+    const screen1 = document.getElementById("screen1");
+    const screen2 = document.getElementById("screen2");
+
+    const gallery = document.getElementById("gallery");
+    const schedule = document.getElementById("schedule");
+
+    function buildGallery(){
+      gallery.innerHTML = "";
+      CONFIG.photos.forEach((p) => {
+        const tile = document.createElement("div");
+        tile.className = "tile";
+
+        const img = document.createElement("img");
+        img.loading = "lazy";
+        img.alt = p.caption || "Photo";
+        img.src = p.src;
+
+        const cap = document.createElement("div");
+        cap.className = "cap";
+        cap.textContent = p.caption || "";
+
+        tile.appendChild(img);
+        tile.appendChild(cap);
+        gallery.appendChild(tile);
+      });
+    }
+
+    function buildSchedule(){
+      schedule.innerHTML = "";
+      CONFIG.itinerary.forEach((s) => {
+        const row = document.createElement("div");
+        row.className = "slot";
+
+        const time = document.createElement("div");
+        time.className = "time";
+        time.textContent = s.time;
+
+        const what = document.createElement("div");
+        what.className = "what";
+
+        const title = document.createElement("strong");
+        title.textContent = s.title;
+
+        const detail = document.createElement("div");
+        detail.textContent = s.detail;
+
+        what.appendChild(title);
+        what.appendChild(detail);
+
+        row.appendChild(time);
+        row.appendChild(what);
+        schedule.appendChild(row);
+      });
+    }
+
+    yesBtn.addEventListener("click", () => {
+      buildGallery();
+      buildSchedule();
+      screen1.classList.add("hidden");
+      screen2.classList.remove("hidden");
+      popConfetti();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // ====== HEARTS BACKGROUND ======
+    const hearts = document.getElementById("hearts");
+    const heartEmojis = ["💗","💖","💘","💝","💕","💞"];
+    for (let i=0;i<24;i++){
+      const h = document.createElement("div");
+      h.className = "heart";
+      h.textContent = heartEmojis[Math.floor(Math.random()*heartEmojis.length)];
+      h.style.left = Math.random()*100 + "vw";
+      h.style.animationDuration = (8 + Math.random()*10) + "s";
+      h.style.animationDelay = (-Math.random()*12) + "s";
+      h.style.setProperty("--drift", ((Math.random() - 0.5) * 120) + "px");
+      h.style.setProperty("--spin", ((Math.random() - 0.5) * 50) + "deg");
+      hearts.appendChild(h);
+    }
+
+    // ====== SIMPLE CONFETTI (CANVAS) ======
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    function resize(){
+      canvas.width = window.innerWidth * devicePixelRatio;
+      canvas.height = window.innerHeight * devicePixelRatio;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function popConfetti(){
+      const pieces = [];
+      const count = 160;
+      const w = canvas.width, h = canvas.height;
+
+      for (let i=0;i<count;i++){
+        pieces.push({
+          x: Math.random()*w,
+          y: -Math.random()*h*0.3,
+          vx: (Math.random()-0.5)*2.6*devicePixelRatio,
+          vy: (2.0 + Math.random()*4.2)*devicePixelRatio,
+          r: (2 + Math.random()*4)*devicePixelRatio,
+          a: Math.random()*Math.PI*2,
+          va: (Math.random()-0.5)*0.25
+        });
+      }
+
+      let frames = 0;
+      const maxFrames = 240;
+
+      function tick(){
+        frames++;
+        ctx.clearRect(0,0,canvas.width, canvas.height);
+
+        for (const p of pieces){
+          p.x += p.vx;
+          p.y += p.vy;
+          p.a += p.va;
+
+          // draw small heart-ish dots
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.a);
+          ctx.globalAlpha = 0.9;
+          ctx.fillStyle = ["#ff3b7a","#ff7aa6","#ffb3cc","#ff5ea8"][Math.floor(Math.random()*4)];
+          ctx.beginPath();
+          ctx.arc(0,0,p.r,0,Math.PI*2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // remove after done
+        if (frames < maxFrames){
+          requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0,0,canvas.width, canvas.height);
+        }
+      }
+      tick();
+    }
+  </script>
+</body>
+</html>
